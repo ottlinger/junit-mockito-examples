@@ -18,11 +18,16 @@ package de.aikiit.jmockex;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 public class RemoteServiceCallerTest {
@@ -30,17 +35,26 @@ public class RemoteServiceCallerTest {
     @Mock
     private RemoteServiceCaller.RemoteService remoteService;
 
-    private final RemoteServiceCaller caller = new RemoteServiceCaller();
+    @InjectMocks
+    private RemoteServiceCaller caller;
+
+    @Captor
+    private ArgumentCaptor<Long> timestampCaptor;
 
     @Test
     public void argumentCaptor() {
-        assertNotNull(caller);
-        assertNotNull(remoteService);
+        final long timestamp = 1_700_000_000_123L;
+        when(remoteService.convert(anyLong())).thenReturn("converted");
 
-        final long timestamp = System.currentTimeMillis();
-        String converted = caller.serviceCall(timestamp);
+        final String converted = caller.serviceCall(timestamp);
 
-        assertEquals("alonglongway:" + timestamp, converted);
-        // TODO to be continued :-D
+        verify(remoteService).convert(timestampCaptor.capture());
+        assertEquals(timestamp, timestampCaptor.getValue());
+        assertEquals("converted", converted);
+    }
+
+    @Test
+    public void usesDefaultRemoteService() {
+        assertEquals("alonglongway:42", new RemoteServiceCaller().serviceCall(42L));
     }
 }
