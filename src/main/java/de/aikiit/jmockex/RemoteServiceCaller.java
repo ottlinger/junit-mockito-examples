@@ -21,7 +21,18 @@ package de.aikiit.jmockex;
  */
 public class RemoteServiceCaller {
 
-    private final RemoteService remoteService = new RemoteService();
+    private final RemoteService remoteService;
+
+    /**
+     * Uses the default implementation of the remote service.
+     */
+    public RemoteServiceCaller() {
+        this(new RemoteService());
+    }
+
+    RemoteServiceCaller(RemoteService remoteService) {
+        this.remoteService = remoteService;
+    }
 
     /**
      * Example service class that will be mocked during tests.
